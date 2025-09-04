@@ -1,6 +1,6 @@
-﻿namespace Lia_ippgift.src.Ctaegories
+﻿namespace Lia_ippgift.src.Ctaegories.Update
 {
-    public class GetCategory
+    public class UppdateCategory
     {
         public string CategoryName { get; set; }
         public string Description { get; set; }
