@@ -1,0 +1,6 @@
+@Lia_ippgift_HostAddress = http://localhost:5217
+
+GET {{Lia_ippgift_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
