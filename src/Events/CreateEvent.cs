@@ -4,7 +4,7 @@ namespace Lia_ippgift.src.Events
 {
     public class CreateEventRequest 
     {
-        public Guid Id { get; set; }
+        public int Id { get; set; }
         public string EventName { get; set; }
 
         public DateTime EventDate { get; set; }
