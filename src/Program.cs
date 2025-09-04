@@ -13,6 +13,8 @@ builder.Services.AddDbContext<Dbcontext>(options =>
 // Register handlers for DI
 builder.Services.AddScoped<CreateEventHandler>();
 builder.Services.AddScoped<UppdateEvent.UpdateEventHandler>();
+builder.Services.AddScoped<CreateCategoryHandler>();
+builder.Services.AddScoped<UppdateCategory.UpdateCategoryHandler>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -37,5 +39,9 @@ CreateEventRequest.MapEndpoint(app);
 UppdateEvent.MapEndpoint(app);
 GetEvent.MapEndpoint(app);
 DeleteEvent.MapDeleteEventEndpoint(app);
+CreateCategoryRequest.MapEndpoint(app);
+UppdateCategory.MapEndpoint(app);
+GetCategory.MapEndpoint(app);
+DeleteCategory.MapDeleteCategoryEndpoint(app);
 
 app.Run();
