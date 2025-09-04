@@ -2,13 +2,12 @@
 {
     public class DeleteEvent
     {
-        public string EventName { get; set; }
+        public int Id { get; set; }
 
-        public DateTime EventDate { get; set; }
+        public class DeleteEvent
+        {
 
-        public string Location { get; set; }
-
-        public string Description { get; set; }
+        }
 
     }
 }
