@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Lia_ippgift.Migrations
 {
     [DbContext(typeof(Dbcontext))]
-    [Migration("20250905104439_update")]
-    partial class update
+    [Migration("20250905141700_first")]
+    partial class first
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
