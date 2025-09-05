@@ -1,5 +1,6 @@
 ﻿using Lia_ippgift.src.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Lia_ippgift.src.Events
 {
@@ -43,7 +44,7 @@ namespace Lia_ippgift.src.Events
         }
 
         public static void MapEndpoint(IEndpointRouteBuilder app) =>
-            app.MapPost("/events", async (Request request, Handler handler) =>
+            app.MapPost("/events", async ( [FromBody] Request request, [FromServices] Handler handler) =>
             {
                 var result = await handler.Handle(request);
                 return Results.Created($"/events/{result.Id}", result);

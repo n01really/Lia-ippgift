@@ -1,5 +1,6 @@
 ﻿using Lia_ippgift.src.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Lia_ippgift.src.Categories
 {
@@ -16,7 +17,7 @@ namespace Lia_ippgift.src.Categories
                 var entity = await _db.Categories.FindAsync(id);
                 if (entity == null)
                     return Results.NotFound();
-
+              
                 _db.Categories.Remove(entity);
                 await _db.SaveChangesAsync();
                 return Results.NoContent();
@@ -24,7 +25,7 @@ namespace Lia_ippgift.src.Categories
         }
 
         public static void MapEndpoint(IEndpointRouteBuilder app) => app
-            .MapDelete("/categories/{id}", async (int id, Handler handler) =>
+            .MapDelete("/categories/{id}", async (int id, [FromServices] Handler handler) =>
             {
                 return await handler.Handle(id);
             })

@@ -1,8 +1,7 @@
 ﻿using System;
 using Lia_ippgift.src.Data;
-using Lia_ippgift.src.Events;
 using Microsoft.EntityFrameworkCore;
-
+using Microsoft.AspNetCore.Mvc;
 
 namespace Lia_ippgift.src.Events
 {
@@ -36,18 +35,17 @@ namespace Lia_ippgift.src.Events
                 await _db.SaveChangesAsync();
                 return Results.Ok(evt);
             }
-
         }
 
-        public static void MapEndpoint(IEndpointRouteBuilder app) => app
-         .MapPut("/events/{id}", async (int id, UppdateEvent request, UpdateEventHandler handler) =>
-         {
-             return await handler.Handle(id, request);
-         })
+        public static void MapEndpoint(IEndpointRouteBuilder app) =>
+            app.MapPut("/events/{id}", async (
+                int id,
+                [FromBody] UppdateEvent request,
+                [FromServices] UpdateEventHandler handler) =>
+            {
+                return await handler.Handle(id, request);
+            })
             .WithTags("Events")
             .WithName("UpdateEvent");
     }
-
-
 }
-

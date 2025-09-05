@@ -1,6 +1,7 @@
 ﻿using System;
 using Lia_ippgift.src.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Lia_ippgift.src.Ctaegories
 {
@@ -33,7 +34,7 @@ namespace Lia_ippgift.src.Ctaegories
         }
 
         public static void MapEndpoint(IEndpointRouteBuilder app) => app
-            .MapPut("/categories/{id}", async (int id, UppdateCategory request, UpdateCategoryHandler handler) =>
+            .MapPut("/categories/{id}", async (int id, UppdateCategory request, [FromServices] UpdateCategoryHandler handler) =>
             {
                 return await handler.Handle(id, request);
             })

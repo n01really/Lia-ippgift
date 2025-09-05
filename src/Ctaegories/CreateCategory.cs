@@ -1,5 +1,6 @@
 ﻿using Lia_ippgift.src.Ctaegories;
 using Lia_ippgift.src.Data;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Lia_ippgift.src.Categories
 {
@@ -27,7 +28,7 @@ namespace Lia_ippgift.src.Categories
         }
 
         public static void MapEndpoint(IEndpointRouteBuilder app) =>
-            app.MapPost("/categories", async (CreateCategory request, Handler handler) =>
+            app.MapPost("/categories", async ( [FromBody] CreateCategory request, [FromServices] Handler handler) =>
             {
                 var result = await handler.Handle(request);
                 return Results.Created($"/categories/{result.Id}", result);

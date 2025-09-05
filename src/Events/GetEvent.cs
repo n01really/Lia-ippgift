@@ -2,16 +2,26 @@
 using Lia_ippgift.src.Data;
 using System.Reflection.Metadata;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Lia_ippgift.src.Events
 {
     public class GetEvent
     {
-        public static void MapEndpoint(IEndpointRouteBuilder app) => app
-            .MapGet("/events/{id}", Handle)
-            .WithTags("Events")
-            .WithName("GeteventbyID");
+        public static void MapEndpoint(IEndpointRouteBuilder app) =>
+            app.MapGet("/events/{id}", async (int id, [FromServices] Dbcontext dbcontext) =>
+            {
+                var evnt = await dbcontext.Events
+                                           .Include(e => e.Category)
+                                           .FirstOrDefaultAsync(e => e.Id == id);
 
+                if (evnt == null)
+                    return Results.NotFound();
+
+                return Results.Ok(evnt);
+            })
+            .WithTags("Events")
+            .WithName("GetEventById");
 
         public static async Task<IResult> Handle(int id, Dbcontext dbcontext)
         {
