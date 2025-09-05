@@ -1,59 +1,34 @@
 ﻿using Lia_ippgift.src.Data;
-using Microsoft.EntityFrameworkCore; // Add this using directive
+using Microsoft.EntityFrameworkCore;
 
-namespace Lia_ippgift.src.Ctaegories
+namespace Lia_ippgift.src.Categories
 {
     public class DeleteCategory
     {
-        public int id { get; set; }
-
-        public class DeleteCategoryHandler
+        public class Handler
         {
-            private readonly Dbcontext _context;
+            private readonly Dbcontext _db;
 
-            public DeleteCategoryHandler(Dbcontext context)
-            {
-                _context = context;
-            }
+            public Handler(Dbcontext db) => _db = db;
 
-            public async Task Handle(DeleteCategory request)
+            public async Task<IResult> Handle(int id)
             {
-                var entity = await _context.Categories
-                    .FirstOrDefaultAsync(c => c.Id == request.id); // Use Id property
+                var entity = await _db.Categories.FindAsync(id);
                 if (entity == null)
-                {
-                    throw new Exception("Category not found");
-                }
-                _context.Categories.Remove(entity);
-                await _context.SaveChangesAsync();
+                    return Results.NotFound();
+
+                _db.Categories.Remove(entity);
+                await _db.SaveChangesAsync();
+                return Results.NoContent();
             }
         }
 
-        public static void MapDeleteCategoryEndpoint(WebApplication app)
-        {
-            app.MapDelete("/categories/{id}", async (HttpContext context) =>
+        public static void MapEndpoint(IEndpointRouteBuilder app) => app
+            .MapDelete("/categories/{id}", async (int id, Handler handler) =>
             {
-                var idValue = context.Request.RouteValues["id"];
-                if (idValue == null || !int.TryParse(idValue.ToString(), out var id))
-                {
-                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
-                    await context.Response.WriteAsync("Invalid category id.");
-                    return;
-                }
-
-                var db = context.RequestServices.GetRequiredService<Dbcontext>();
-                var handler = new DeleteCategoryHandler(db);
-                try
-                {
-                    await handler.Handle(new DeleteCategory { id = id });
-                    context.Response.StatusCode = StatusCodes.Status204NoContent;
-                }
-                catch (Exception ex)
-                {
-                    context.Response.StatusCode = StatusCodes.Status404NotFound;
-                    await context.Response.WriteAsync(ex.Message);
-                }
-            });
-        }
+                return await handler.Handle(id);
+            })
+            .WithTags("Categories")
+            .WithName("DeleteCategory");
     }
 }

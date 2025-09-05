@@ -38,7 +38,6 @@ namespace Lia_ippgift.src.Ctaegories
                 return await handler.Handle(id, request);
             })
             .WithTags("Categories")
-            .WithName("UpdateCategory")
-            .WithOpenApi();
+            .WithName("UpdateCategory");
     }
 }

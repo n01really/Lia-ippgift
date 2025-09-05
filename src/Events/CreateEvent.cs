@@ -1,48 +1,54 @@
 ﻿using Lia_ippgift.src.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Lia_ippgift.src.Events
 {
-    public class CreateEventRequest 
+    public class CreateEvent
     {
-        public int Id { get; set; }
-        public string EventName { get; set; }
+        public class Request
+        {
+            public string EventName { get; set; }
+            public DateTime EventDate { get; set; }
+            public string Location { get; set; }
+            public string Description { get; set; }
+            public int CategoryId { get; set; }
+        }
 
-        public DateTime EventDate { get; set; }
+        public class Handler
+        {
+            private readonly Dbcontext _db;
+            public Handler(Dbcontext db) => _db = db;
 
-        public string Location { get; set; }
+            public async Task<Event> Handle(Request request)
+            {
+                // Check that the category exists
+                var category = await _db.Categories.FindAsync(request.CategoryId);
+                if (category == null)
+                    throw new Exception("Category not found");
 
-        public string Description { get; set; }
+                var entity = new Event
+                {
+                    EventName = request.EventName,
+                    EventDate = request.EventDate,
+                    Location = request.Location,
+                    Description = request.Description,
+                    CategoryId = request.CategoryId,
+                    Category = category
+                };
 
+                _db.Events.Add(entity);
+                await _db.SaveChangesAsync();
+                return entity;
+            }
+        }
 
-        public static void MapEndpoint(IEndpointRouteBuilder app) => app
-            .MapPost("/events", async (CreateEventRequest request, CreateEventHandler handler) =>
+        public static void MapEndpoint(IEndpointRouteBuilder app) =>
+            app.MapPost("/events", async (Request request, Handler handler) =>
             {
                 var result = await handler.Handle(request);
-                return Results.Created($"/events/{result.EventName}", result);
+                return Results.Created($"/events/{result.Id}", result);
             })
             .WithTags("Events")
-            .WithName("CreateEvent")
-            .WithOpenApi();
-    }
-
-    public class CreateEventHandler
-    {
-        private readonly Dbcontext _dbcontext;
-        public CreateEventHandler(Dbcontext dbcontext) => _dbcontext = dbcontext;
-
-        public async Task<Event> Handle(CreateEventRequest request)
-        {
-            var entity = new Event
-            {
-                EventName = request.EventName,
-                EventDate = request.EventDate,
-                Location = request.Location,
-                Description = request.Description
-            };
-            _dbcontext.Events.Add(entity);
-            await _dbcontext.SaveChangesAsync();
-            return entity;
-        }
+            .WithName("CreateEvent");
     }
 }
-

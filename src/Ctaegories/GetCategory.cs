@@ -5,15 +5,13 @@ namespace Lia_ippgift.src.Ctaegories
     public class GetCategory
     {
         public static void MapEndpoint(IEndpointRouteBuilder app) => app
-            .MapGet("/categories/{ID}", Handle)
+            .MapGet("/categories/{id}", Handle)
             .WithTags("Categories")
-            .WithName("Get category by ID");
+            .WithName("GetCategoryById");
 
-        public record Request(int ID);
-
-        public static async Task<IResult> Handle(int ID, Dbcontext dbcontext)
+        public static async Task<IResult> Handle(int id, Dbcontext dbcontext)
         {
-            var category = await dbcontext.Categories.FindAsync(ID);
+            var category = await dbcontext.Categories.FindAsync(id);
             if (category == null)
             {
                 return Results.NotFound();

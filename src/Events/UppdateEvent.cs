@@ -45,8 +45,7 @@ namespace Lia_ippgift.src.Events
              return await handler.Handle(id, request);
          })
             .WithTags("Events")
-            .WithName("UpdateEvent")
-            .WithOpenApi();
+            .WithName("UpdateEvent");
     }
 
 

@@ -1,21 +1,23 @@
 ﻿using Lia_ippgift.src.Events;
 using Lia_ippgift.src.Data;
 using System.Reflection.Metadata;
+using Microsoft.EntityFrameworkCore;
 
 namespace Lia_ippgift.src.Events
 {
     public class GetEvent
     {
         public static void MapEndpoint(IEndpointRouteBuilder app) => app
-            .MapGet("/events/{ID}", Handle)
+            .MapGet("/events/{id}", Handle)
             .WithTags("Events")
-            .WithName("Get event by ID");
+            .WithName("GeteventbyID");
 
-        public record Request(int ID);
 
-        public static async Task<IResult> Handle(int ID, Dbcontext dbcontext)
+        public static async Task<IResult> Handle(int id, Dbcontext dbcontext)
         {
-            var evnt = await dbcontext.Events.FindAsync(ID);
+            var evnt = await dbcontext.Events
+                        .Include(e => e.Category)
+                        .FirstOrDefaultAsync(e => e.Id == id);
             if (evnt == null)
             {
                 return Results.NotFound();

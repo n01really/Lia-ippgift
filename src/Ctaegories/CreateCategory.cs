@@ -1,40 +1,38 @@
-﻿using Lia_ippgift.src.Events;
+﻿using Lia_ippgift.src.Ctaegories;
 using Lia_ippgift.src.Data;
-using Lia_ippgift.src.Ctaegories;
 
-namespace Lia_ippgift.src.Ctaegories
+namespace Lia_ippgift.src.Categories
 {
-    public class CreateCategoryRequest
+    public class CreateCategory
     {
-        public int Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
 
-        public static void MapEndpoint(IEndpointRouteBuilder app) => app
-          .MapPost("/Categories", async (CreateCategoryRequest request, CreateCategoryHandler handler) =>
-          {
-              var result = await handler.Handle(request);
-              return Results.Created($"/categories/{result.Name}", result);
-          })
-          .WithTags("Categories")
-          .WithName("CreateCategory")
-          .WithOpenApi();
-    }
-    public class CreateCategoryHandler
-    {
-        private readonly Dbcontext _dbcontext;
-        public CreateCategoryHandler(Dbcontext dbcontext) => _dbcontext = dbcontext;
-
-        public async Task<Category> Handle(CreateCategoryRequest request)
+        public class Handler
         {
-            var entity = new Category
+            private readonly Dbcontext _dbcontext;
+            public Handler(Dbcontext dbcontext) => _dbcontext = dbcontext;
+
+            public async Task<Category> Handle(CreateCategory request)
             {
-                Name = request.Name,
-                Description = request.Description
-            };
-            _dbcontext.Categories.Add(entity);
-            await _dbcontext.SaveChangesAsync();
-            return entity;
+                var entity = new Category
+                {
+                    Name = request.Name,
+                    Description = request.Description
+                };
+                _dbcontext.Categories.Add(entity);
+                await _dbcontext.SaveChangesAsync();
+                return entity;
+            }
         }
+
+        public static void MapEndpoint(IEndpointRouteBuilder app) =>
+            app.MapPost("/categories", async (CreateCategory request, Handler handler) =>
+            {
+                var result = await handler.Handle(request);
+                return Results.Created($"/categories/{result.Id}", result);
+            })
+            .WithTags("Categories")
+            .WithName("CreateCategory");
     }
 }

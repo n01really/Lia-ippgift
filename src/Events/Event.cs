@@ -12,6 +12,9 @@ namespace Lia_ippgift.src.Events
         public string Location { get; set; }
 
         public string Description { get; set; }
+        public int CategoryId { get; set; }
+        public Category Category { get; set; }
+
 
     }
 }

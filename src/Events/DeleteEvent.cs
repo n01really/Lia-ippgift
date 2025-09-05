@@ -1,57 +1,29 @@
 ﻿using Lia_ippgift.src.Data;
-using Lia_ippgift.src.Events;
 
 namespace Lia_ippgift.src.Events
 {
     public class DeleteEvent
     {
-        public int Id { get; set; }
-
-        public class DeleteEventHandler
+        public class Handler
         {
-            private readonly Dbcontext _context;
+            private readonly Dbcontext _db;
+            public Handler(Dbcontext db) => _db = db;
 
-            public DeleteEventHandler(Dbcontext context)
+            public async Task<IResult> Handle(int id)
             {
-                _context = context;
-            }
+                var evnt = await _db.Events.FindAsync(id);
+                if (evnt == null) return Results.NotFound();
 
-            public async Task Handle(DeleteEvent request)
-            {
-                var entity = await _context.Events.FindAsync(request.Id);
-                if (entity == null)
-                {
-                    throw new Exception("Event not found");
-                }
-                _context.Events.Remove(entity);
-                await _context.SaveChangesAsync();
+                _db.Events.Remove(evnt);
+                await _db.SaveChangesAsync();
+                return Results.NoContent();
             }
         }
-        public static void MapDeleteEventEndpoint(WebApplication app)
-        {
-            app.MapDelete("/events/{id:int}", async (HttpContext context) =>
-            {
-                if (!int.TryParse((string?)context.Request.RouteValues["id"], out var id))
-                {
-                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
-                    await context.Response.WriteAsync("Invalid event id.");
-                    return;
-                }
 
-                var db = context.RequestServices.GetRequiredService<Dbcontext>();
-                var handler = new DeleteEventHandler(db);
-                try
-                {
-                    await handler.Handle(new DeleteEvent { Id = id });
-                    context.Response.StatusCode = StatusCodes.Status204NoContent;
-                }
-                catch (Exception ex)
-                {
-                    context.Response.StatusCode = StatusCodes.Status404NotFound;
-                    await context.Response.WriteAsync(ex.Message);
-                }
-            });
-        }
-
+        public static void MapEndpoint(IEndpointRouteBuilder app) =>
+            app.MapDelete("/events/{id}", async (int id, Handler handler) =>
+                await handler.Handle(id))
+            .WithTags("Events")
+            .WithName("DeleteEvent");
     }
 }
