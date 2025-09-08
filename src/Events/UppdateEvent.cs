@@ -2,50 +2,32 @@
 using Lia_ippgift.src.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using Lia_ippgift.src.Internal;
 
 namespace Lia_ippgift.src.Events
 {
-    public class UppdateEvent
-    {
-        public string EventName { get; set; }
-        public DateTime EventDate { get; set; }
-        public string Location { get; set; }
-        public string Description { get; set; }
+    public class UppdateEvent : IEndpoint
+    { 
 
-        public class UpdateEventHandler
-        {
-            private readonly Dbcontext _db;
-
-            public UpdateEventHandler(Dbcontext db)
-            {
-                _db = db;
-            }
-
-            public async Task<IResult> Handle(int id, UppdateEvent request)
-            {
-                var evt = await _db.Events.FindAsync(id);
-                if (evt == null)
-                    return Results.NotFound();
-
-                evt.EventName = request.EventName;
-                evt.EventDate = request.EventDate;
-                evt.Location = request.Location;
-                evt.Description = request.Description;
-
-                await _db.SaveChangesAsync();
-                return Results.Ok(evt);
-            }
-        }
-
+        public record Request(string EventName, DateTime EventDate, string Location, string Description);
         public static void MapEndpoint(IEndpointRouteBuilder app) =>
-            app.MapPut("/events/{id}", async (
-                int id,
-                [FromBody] UppdateEvent request,
-                [FromServices] UpdateEventHandler handler) =>
-            {
-                return await handler.Handle(id, request);
-            })
+            app.MapPut("/events/{id}", Handle)
             .WithTags("Events")
             .WithName("UpdateEvent");
+
+        public static async Task<IResult> Handle(int id, Request request, [FromServices] Dbcontext _db)
+        {
+            var evt = await _db.Events.FindAsync(id);
+            if (evt == null)
+                return Results.NotFound();
+
+            evt.EventName = request.EventName;
+            evt.EventDate = request.EventDate;
+            evt.Location = request.Location;
+            evt.Description = request.Description;
+
+            await _db.SaveChangesAsync();
+            return Results.Ok(evt);
+        }
     }
 }
