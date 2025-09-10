@@ -19,6 +19,14 @@ builder.Services.AddDbContext<Dbcontext>(options =>
 //builder.Services.AddScoped<CreateCategory.Handler>();
 //builder.Services.AddScoped<UppdateCategory.UpdateCategoryHandler>();
 
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+        policy.WithOrigins("http://localhost:5173") 
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
+
 
 builder.Services.Configure<JsonOptions>(options =>
 
@@ -44,6 +52,6 @@ if (app.Environment.IsDevelopment())
 //app.UseHttpsRedirection();
 //app.UseAuthorization();
 app.MapEndpoints<Program>();
-
+app.UseCors();
 
 app.Run();
